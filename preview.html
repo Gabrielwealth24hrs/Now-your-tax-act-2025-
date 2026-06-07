@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Flashcards</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f4f6f9;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:700px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    margin-bottom:8px;
+}
+
+.progress{
+    font-size:14px;
+    color:#666;
+}
+
+.card-wrapper{
+    perspective:1200px;
+}
+
+.card{
+    width:100%;
+    height:380px;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .7s;
+    cursor:pointer;
+}
+
+.card.flipped{
+    transform:rotateY(180deg);
+}
+
+.face{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:16px;
+    background:white;
+    box-shadow:0 8px 24px rgba(0,0,0,.15);
+    backface-visibility:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:30px;
+}
+
+.front{
+    font-size:2rem;
+    font-weight:bold;
+}
+
+.back{
+    transform:rotateY(180deg);
+    font-size:1.5rem;
+    line-height:1.6;
+}
+
+.controls{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.primary{
+    background:#2563eb;
+    color:white;
+}
+
+.secondary{
+    background:#e5e7eb;
+}
+
+.primary:hover,
+.secondary:hover{
+    opacity:.9;
+}
+
+.tip{
+    text-align:center;
+    margin-top:15px;
+    color:#666;
+    font-size:14px;
+}
+
+.dots{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-top:16px;
+}
+
+.dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#cbd5e1;
+}
+
+.dot.active{
+    background:#2563eb;
+}
+
+@media(max-width:600px){
+
+    .card{
+        height:320px;
+    }
+
+    .front{
+        font-size:1.5rem;
+    }
+
+    .back{
+        font-size:1.15rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Interactive Flashcards</h1>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="card-wrapper">
+        <div class="card" id="card">
+            <div class="face front" id="front"></div>
+            <div class="face back" id="back"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="secondary" onclick="prevCard()">Previous</button>
+        <button class="primary" onclick="flipCard()">Flip Card</button>
+        <button class="secondary" onclick="nextCard()">Next</button>
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="tip">
+        Click the card, use the buttons, or press ← → and Space.
+    </div>
+
+</div>
+
+<script>
+
+const flashcards = [
+{
+question: "What is HTML?",
+answer: "HTML stands for HyperText Markup Language and structures web pages."
+},
+{
+question: "What is CSS?",
+answer: "CSS controls the appearance, layout, colors, spacing, and design of web pages."
+},
+{
+question: "What is JavaScript?",
+answer: "JavaScript adds interactivity and dynamic behavior to websites."
+},
+{
+question: "What is Responsive Design?",
+answer: "A design approach that adapts layouts to phones, tablets, and desktops."
+},
+{
+question: "What is Git?",
+answer: "Git is a version control system used to track changes in code."
+},
+{
+question: "What is GitHub?",
+answer: "GitHub hosts Git repositories and supports collaboration and deployment."
+},
+{
+question: "What is a Domain Name?",
+answer: "A domain name is the human-readable address of a website."
+},
+{
+question: "What is Web Hosting?",
+answer: "Hosting stores website files and makes them available online."
+},
+{
+question: "What is SEO?",
+answer: "Search Engine Optimization helps websites rank higher in search results."
+},
+{
+question: "What is Netlify?",
+answer: "Netlify is a platform for deploying and hosting modern websites."
+}
+];
+
+let current = 0;
+
+const card = document.getElementById("card");
+const front = document.getElementById("front");
+const back = document.getElementById("back");
+const progress = document.getElementById("progress");
+const dotsContainer = document.getElementById("dots");
+
+function createDots(){
+    dotsContainer.innerHTML = "";
+    flashcards.forEach((_,index)=>{
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        if(index === current){
+            dot.classList.add("active");
+        }
+        dot.addEventListener("click",()=>{
+            current = index;
+            renderCard();
+        });
+        dotsContainer.appendChild(dot);
+    });
+}
+
+function renderCard(){
+    card.classList.remove("flipped");
+
+    front.textContent = flashcards[current].question;
+    back.textContent = flashcards[current].answer;
+
+    progress.textContent =
+        `Card ${current + 1} of ${flashcards.length}`;
+
+    createDots();
+}
+
+function flipCard(){
+    card.classList.toggle("flipped");
+}
+
+function nextCard(){
+    current = (current + 1) % flashcards.length;
+    renderCard();
+}
+
+function prevCard(){
+    current =
+        (current - 1 + flashcards.length) %
+        flashcards.length;
+    renderCard();
+}
+
+card.addEventListener("click", flipCard);
+
+document.addEventListener("keydown", (e)=>{
+
+    if(e.code === "Space"){
+        e.preventDefault();
+        flipCard();
+    }
+
+    if(e.key === "ArrowRight"){
+        nextCard();
+    }
+
+    if(e.key === "ArrowLeft"){
+        prevCard();
+    }
+});
+
+renderCard();
+
+</script>
+
+</body>
+</html>
